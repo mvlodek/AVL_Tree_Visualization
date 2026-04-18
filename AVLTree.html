@@ -62,10 +62,9 @@
     overflow: hidden;
   }
 
-  /* ---- Sidebar ---- */
   .sidebar {
-    width: 260px;
-    min-width: 260px;
+    width: 270px;
+    min-width: 270px;
     background: var(--surface);
     border-right: 1px solid var(--border);
     display: flex;
@@ -83,12 +82,9 @@
     margin-bottom: 8px;
   }
 
-  .input-group {
-    display: flex;
-    gap: 6px;
-  }
+  .input-group { display: flex; gap: 6px; }
 
-  input[type=number] {
+  input[type=text], input[type=number] {
     flex: 1;
     height: 38px;
     background: var(--surface2);
@@ -101,8 +97,21 @@
     outline: none;
     transition: border-color 0.2s;
   }
-  input[type=number]:focus { border-color: var(--green); }
-  input[type=number]::placeholder { color: var(--muted); }
+  input[type=text]:focus, input[type=number]:focus { border-color: var(--green); }
+  input[type=text]::placeholder, input[type=number]::placeholder { color: var(--muted); }
+
+  select {
+    height: 38px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    padding: 0 8px;
+    outline: none;
+    cursor: pointer;
+  }
 
   .btn {
     height: 38px;
@@ -118,41 +127,22 @@
   }
   .btn:hover { filter: brightness(1.2); }
   .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; filter: none; }
 
   .btn-insert { background: rgba(29,158,117,0.15); border-color: var(--green); color: var(--green-light); }
   .btn-delete { background: rgba(216,90,48,0.15); border-color: var(--coral); color: var(--coral-light); }
   .btn-find   { background: rgba(55,138,221,0.15); border-color: var(--blue); color: var(--blue-light); }
+  .btn-full   { width: 100%; height: 36px; margin-bottom: 4px; }
+  .btn-random { background: rgba(127,119,221,0.15); border-color: var(--purple); color: var(--purple-light); }
+  .btn-clear  { background: rgba(139,143,168,0.12); border-color: rgba(139,143,168,0.4); color: var(--muted); }
 
-  .btn-full {
-    width: 100%;
-    height: 36px;
-    margin-bottom: 4px;
-  }
-  .btn-random  { background: rgba(127,119,221,0.15); border-color: var(--purple); color: var(--purple-light); }
-  .btn-clear   { background: rgba(139,143,168,0.12); border-color: rgba(139,143,168,0.4); color: var(--muted); }
+  .action-row { display: flex; flex-direction: column; gap: 6px; }
 
-  .action-row {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  /* Stats */
-  .stats-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-  }
-  .stat-card {
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 8px 10px;
-  }
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .stat-card  { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; }
   .stat-label { font-size: 10px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 2px; }
-  .stat-val { font-size: 18px; font-weight: 700; color: var(--green-light); }
+  .stat-val   { font-size: 18px; font-weight: 700; color: var(--green-light); }
 
-  /* Log */
   .log {
     flex: 1;
     background: var(--surface2);
@@ -164,18 +154,16 @@
     line-height: 1.7;
     max-height: 200px;
   }
-  .log-entry { color: var(--muted); }
+  .log-entry     { color: var(--muted); }
   .log-entry.ok  { color: var(--green-light); }
   .log-entry.err { color: var(--coral-light); }
   .log-entry.inf { color: var(--blue-light); }
   .log-entry.rot { color: var(--amber-light); }
 
-  /* Legend */
-  .legend { display: flex; flex-direction: column; gap: 6px; }
-  .leg-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+  .legend  { display: flex; flex-direction: column; gap: 6px; }
+  .leg-item{ display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
   .leg-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
 
-  /* ---- Canvas area ---- */
   .canvas-area {
     flex: 1;
     overflow: auto;
@@ -186,10 +174,7 @@
     background: var(--bg);
   }
 
-  canvas {
-    display: block;
-    background: transparent;
-  }
+  canvas { display: block; background: transparent; }
 
   .empty-state {
     display: flex;
@@ -205,7 +190,6 @@
   }
   .empty-state .big { font-size: 40px; }
 
-  /* Authors note */
   footer {
     padding: 10px 32px;
     border-top: 1px solid var(--border);
@@ -227,13 +211,16 @@
 </header>
 
 <div class="main">
-  <!-- Sidebar -->
+
+  <!-- ======== Sidebar ======== -->
   <div class="sidebar">
 
+    <!-- Manual single-value operations -->
     <div>
-      <div class="panel-title">Operations</div>
+      <div class="panel-title">Single Value Operations</div>
+      <!-- Accepts an integer OR a single letter (e.g. "A") -->
       <div class="input-group" style="margin-bottom:8px">
-        <input type="text" id="val" placeholder="Value or letter" style="width:100%" />
+        <input type="text" id="val" placeholder="Integer or letter" />
       </div>
       <div style="display:flex;gap:6px">
         <button class="btn btn-insert" onclick="doInsert()" style="flex:1">Insert</button>
@@ -242,11 +229,12 @@
       </div>
     </div>
 
+    <!-- Key Set Generator -->
     <div>
       <div class="panel-title">Key Set Generator</div>
       <div style="display:flex;gap:6px;margin-bottom:6px">
         <input type="number" id="ks-size" placeholder="Size (e.g. 10)" min="1" max="50" style="flex:1" />
-        <select id="ks-type" style="height:38px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'Courier New',monospace;font-size:13px;padding:0 8px;outline:none;cursor:pointer">
+        <select id="ks-type">
           <option value="number">Numbers</option>
           <option value="char">Characters</option>
         </select>
@@ -286,7 +274,7 @@
 
   </div>
 
-  <!-- Canvas -->
+  <!-- ======== Canvas ======== -->
   <div class="canvas-area" id="canvasArea">
     <div class="empty-state" id="emptyState">
       <span class="big">⌥</span>
@@ -295,6 +283,7 @@
     </div>
     <canvas id="cv" style="display:none"></canvas>
   </div>
+
 </div>
 
 <footer>
@@ -303,203 +292,420 @@
 </footer>
 
 <script>
-// ===================== AVL Tree Implementation =====================
+// =============================================================
+// AVL TREE NODE
+// =============================================================
 
+// Each node stores its value (key), left and right child pointers
+// (null if no child exists), and the height of the subtree rooted
+// at this node. New leaf nodes always start at height 1.
 class AVLNode {
   constructor(key) {
-    this.key = key;
-    this.left = this.right = null;
+    this.key    = key;
+    this.left   = this.right = null;
     this.height = 1;
   }
 }
 
-function height(n) { return n ? n.height : 0; }
-function updateHeight(n) { if (n) n.height = 1 + Math.max(height(n.left), height(n.right)); }
-function balanceFactor(n) { return n ? height(n.left) - height(n.right) : 0; }
 
-function rotateRight(y) {
-  let x = y.left, T2 = x.right;
-  x.right = y; y.left = T2;
-  updateHeight(y); updateHeight(x);
-  addLog('Rotation: right rotation on ' + y.key, 'rot');
-  return x;
+// =============================================================
+// HEIGHT & BALANCE HELPERS
+// =============================================================
+
+// Returns height of node n, or 0 if n is null.
+// The null check lets us safely call height() on child pointers
+// without crashing when a node has no left or right child.
+function height(n) { return n ? n.height : 0; }
+
+// Recomputes height of n as 1 + the taller of its two subtrees.
+// Must be called after any structural change (rotation, insert, delete).
+function updateHeight(n) {
+  if (n) n.height = 1 + Math.max(height(n.left), height(n.right));
 }
 
+// Balance factor = left subtree height minus right subtree height.
+// AVL invariant: every node must have a balance factor of -1, 0, or 1.
+// A value outside that range means a rotation is needed.
+function balanceFactor(n) { return n ? height(n.left) - height(n.right) : 0; }
+
+
+// =============================================================
+// ROTATIONS
+// =============================================================
+// Rotations restructure the tree locally to restore balance without
+// breaking the BST ordering property (left < parent < right).
+// There are four cases, each handled by one or two rotations.
+
+// RIGHT ROTATION around node y.
+// Used for the Left-Left case: left subtree is too tall AND
+// the left child itself is left-heavy (balance factor >= 0).
+// y's left child (x) rises to become the new subtree root.
+// y drops down to become x's right child.
+// x's old right subtree (T2) moves to y's left to preserve BST order.
+function rotateRight(y) {
+  let x  = y.left;  // x becomes the new root of this subtree
+  let T2 = x.right; // T2 moves to fill y's left slot
+
+  x.right = y;  // y drops down as x's right child
+  y.left  = T2; // T2 fills the gap on y's left
+
+  // Update heights bottom-up: y is now lower so update it first,
+  // then update x which now sits above y.
+  updateHeight(y);
+  updateHeight(x);
+
+  addLog('Rotation: right rotation on node ' + y.key, 'rot');
+  return x; // x is now the local root — caller must attach it
+}
+
+// LEFT ROTATION around node x.
+// Mirror image of rotateRight.
+// Used for the Right-Right case: right subtree is too tall AND
+// the right child itself is right-heavy (balance factor <= 0).
 function rotateLeft(x) {
-  let y = x.right, T2 = y.left;
-  y.left = x; x.right = T2;
-  updateHeight(x); updateHeight(y);
-  addLog('Rotation: left rotation on ' + x.key, 'rot');
+  let y  = x.right; // y becomes the new root of this subtree
+  let T2 = y.left;  // T2 moves to fill x's right slot
+
+  y.left  = x;  // x drops down as y's left child
+  x.right = T2; // T2 fills the gap on x's right
+
+  updateHeight(x);
+  updateHeight(y);
+
+  addLog('Rotation: left rotation on node ' + x.key, 'rot');
   return y;
 }
 
+// Checks the balance factor at node n and applies the correct rotation.
+// Called on every node on the path from the inserted/deleted node back
+// up to the root, so the entire ancestor chain stays balanced.
 function balance(n) {
   updateHeight(n);
   let bf = balanceFactor(n);
-  if (bf > 1 && balanceFactor(n.left) >= 0)  return rotateRight(n);
-  if (bf > 1 && balanceFactor(n.left) < 0)   { n.left = rotateLeft(n.left); return rotateRight(n); }
-  if (bf < -1 && balanceFactor(n.right) <= 0) return rotateLeft(n);
-  if (bf < -1 && balanceFactor(n.right) > 0)  { n.right = rotateRight(n.right); return rotateLeft(n); }
-  return n;
+
+  // LEFT-LEFT: left subtree too tall, left child is also left-heavy
+  // Fix: single right rotation
+  if (bf > 1 && balanceFactor(n.left) >= 0)
+    return rotateRight(n);
+
+  // LEFT-RIGHT: left subtree too tall, but left child is right-heavy
+  // Fix: left-rotate the left child first (makes it Left-Left), then right-rotate
+  if (bf > 1 && balanceFactor(n.left) < 0) {
+    n.left = rotateLeft(n.left);
+    return rotateRight(n);
+  }
+
+  // RIGHT-RIGHT: right subtree too tall, right child is also right-heavy
+  // Fix: single left rotation
+  if (bf < -1 && balanceFactor(n.right) <= 0)
+    return rotateLeft(n);
+
+  // RIGHT-LEFT: right subtree too tall, but right child is left-heavy
+  // Fix: right-rotate the right child first (makes it Right-Right), then left-rotate
+  if (bf < -1 && balanceFactor(n.right) > 0) {
+    n.right = rotateRight(n.right);
+    return rotateLeft(n);
+  }
+
+  return n; // already balanced — no rotation needed
 }
 
+
+// "INSERT" Function
+
+
+// Recursively walks the AVL tree to find the correct spot for key,
+// inserts a new leaf node there, then rebalances every ancestor
+// on the way back up to the root
 function insert(n, key) {
-  if (!n) { let nd = new AVLNode(key); highlight(key, 'new'); return nd; }
-  if (key < n.key)       n.left  = insert(n.left, key);
-  else if (key > n.key)  n.right = insert(n.right, key);
-  else { addLog('Value ' + key + ' already exists.', 'err'); return n; }
+
+  // BASE CASE: n is null, meaning we've walked off the tree into
+  // an empty slot. This is exactly where the new node belongs.
+  // The parent's recursive call will assign the return value to
+  // either n.left or n.right, attaching the new node to the tree.
+  if (!n) {
+    let nd = new AVLNode(key);
+    nodeRegistry.set(key, nd); // register this key in the key set
+    highlight(key, 'new');
+    return nd; // return new node
+  }
+
+  // Standard BST navigation
+  // If key is smaller, belong in left subtree
+  if (key < n.key)
+    n.left  = insert(n.left,  key); // recurse left; attach whatever comes back
+  // If key is larger, belong in right subtree
+  else if (key > n.key)
+    n.right = insert(n.right, key); // recurse right; attach whatever comes back
+  else {
+    // key === n.key: duplicate — AVL trees do not allow duplicates
+    addLog('Value ' + key + ' already exists.', 'err');
+    return n;
+  }
+
+  // After inserting, call balance() on this node as the recursion continues back to the root.
   return balance(n);
 }
 
-function minNode(n) { while (n.left) n = n.left; return n; }
+// Finds the leftmost (minimum) node in subtree n.
+// Used by deleteNode to locate the in-order successor.
+function minNode(n) { while (n.left)  n = n.left;  return n; }
+
+// Finds the rightmost (maximum) node in subtree n.
+// Used for the Max display in the stats panel.
 function maxNode(n) { while (n.right) n = n.right; return n; }
 
+// Counts all nodes recursively (for the Nodes stat card).
+function countNodes(n) { return n ? 1 + countNodes(n.left) + countNodes(n.right) : 0; }
+
+// "DELETE" Function
+
+// The delete function receives the KEY directly from the known key set.
+// The key set (nodeRegistry) is the authoritative list of what exists in the tree. 
+// Delete is only called with keys that are confirmed
+// members of that set, so no find/search is needed before deletion.
+
+// deleteByRef(key) is the public entry point.
+// It takes a key that is known to exist in the tree (looked up from
+// nodeRegistry) and removes it, then rebalances the tree.
+
+function deleteByRef(key) {
+  // Confirm the key exists in the key set before attempting removal.
+  // This ensures we only delete keys that are registered members of the current key set.
+  if (!nodeRegistry.has(key)) {
+    addLog('Key ' + key + ' is not in the key set.', 'err');
+    return;
+  }
+  root = deleteNode(root, key);
+  // Remove from the key set registry now that it's gone from the tree
+  nodeRegistry.delete(key);
+  addLog('Deleted ' + key + ' from key set  (height=' + height(root) + ')', 'ok');
+  updateStats();
+  updateKeySetDisplay();
+}
+
+// deleteNode(n, key) performs the structural AVL deletion.
 function deleteNode(n, key) {
-  if (!n) return null;
-  if (key < n.key)      n.left  = deleteNode(n.left, key);
-  else if (key > n.key) n.right = deleteNode(n.right, key);
+
+  // Navigate to the target node using BST ordering.
+  // Delete left node if key is smaller, right node if key is larger
+  if (key < n.key)
+    n.left  = deleteNode(n.left,  key);
+  else if (key > n.key)
+    n.right = deleteNode(n.right, key);
   else {
+    // CASE 1 — No children (leaf): return null so the parent pointer
+    //           becomes null, effectively removing this node.
+    // CASE 2 — One child: return that child so the parent pointer
+    //           skips this node and points straight to the grandchild.
     if (!n.left || !n.right) {
       let tmp = n.left || n.right;
       return tmp || null;
     }
+
+    // CASE 3 — Two children: find the IN-ORDER SUCCESSOR (the smallest
+    // value in the right subtree). That value is the next-largest in the
+    // whole tree, so copying it here preserves BST ordering.
     let tmp = minNode(n.right);
+
+    // Copy the successor's key into this node (the node stays, value swaps)
     n.key = tmp.key;
+
+    // Delete the successor from the right subtree. Because it was the
+    // leftmost node of that subtree it has at most one child
     n.right = deleteNode(n.right, tmp.key);
   }
+
+  // Rebalance on the way back up — deletion can unbalance any ancestor
   return balance(n);
 }
 
+
+// "FIND" Function
+
+// Recursively searches for key using BST ordering.
+// Highlights every visited node blue for the step-by-step visualization.
+// Returns true if found, false if not.
 function findNode(n, key, path) {
+
+  // BASE CASE: ran off the tree — key does not exist
   if (!n) return false;
-  path.push(key);
-  highlight(n.key, 'found');
+
+  path.push(n.key);        // record this node as part of the search path
+  highlight(n.key, 'found'); // turn it blue on the canvas
+
+  // Match found
   if (key === n.key) return true;
-  if (key < n.key)  return findNode(n.left, key, path);
-  return findNode(n.right, key, path);
+
+  // At every step we eliminate half the remaining tree:
+  // if key < current, it can ONLY be in the left subtree.
+  // if key > current, it can ONLY be in the right subtree.
+  // This is what makes search O(log n) in a balanced tree.
+  if (key < n.key) return findNode(n.left,  key, path);
+  return              findNode(n.right, key, path);
 }
 
-function countNodes(n) { return n ? 1 + countNodes(n.left) + countNodes(n.right) : 0; }
 
-// ===================== State =====================
-let root = null;
-let highlights = {}; // key -> 'new'|'found'|'del'
+
+// STATE
+
+let root = null; // root of the AVL tree
+let highlights = {};   // maps node key -> 'new' | 'found' | 'del'
+
+// nodeRegistry is the KEY SET — a Map from key -> AVLNode reference.
+// This is what enables the "vertex reference" delete requirement:
+// every key that exists in the tree is registered here at insert time
+// and unregistered at delete time. Delete receives keys from this
+// registry directly, so no search is needed before deletion.
+let nodeRegistry = new Map();
 
 function highlight(key, type) { highlights[key] = type; }
-function clearHighlights() { highlights = {}; }
+function clearHighlights()    { highlights = {}; }
 
-// ===================== Log =====================
-function addLog(msg, cls='ok') {
+// ACTIVITY LOG
+
+function addLog(msg, cls = 'ok') {
   const log = document.getElementById('log');
-  const d = document.createElement('div');
-  d.className = 'log-entry ' + cls;
+  const d   = document.createElement('div');
+  d.className   = 'log-entry ' + cls;
   d.textContent = '> ' + msg;
   log.appendChild(d);
   log.scrollTop = log.scrollHeight;
-  // trim
   while (log.children.length > 60) log.removeChild(log.firstChild);
 }
 
+// Refreshes the four stat cards in the sidebar
 function updateStats() {
-  document.getElementById('st-nodes').textContent = countNodes(root);
+  document.getElementById('st-nodes').textContent  = countNodes(root);
   document.getElementById('st-height').textContent = height(root);
-  document.getElementById('st-min').textContent = root ? minNode(root).key : '—';
-  document.getElementById('st-max').textContent = root ? maxNode(root).key : '—';
+  document.getElementById('st-min').textContent    = root ? minNode(root).key : '—';
+  document.getElementById('st-max').textContent    = root ? maxNode(root).key : '—';
 }
 
-// ===================== Operations =====================
+// Updates the key set preview to show current live keys.
+// This reflects the state of nodeRegistry — the authoritative key set.
+function updateKeySetDisplay() {
+  const keys = Array.from(nodeRegistry.keys());
+  if (keys.length === 0) {
+    document.getElementById('ks-preview').textContent = '';
+    return;
+  }
+  document.getElementById('ks-preview').textContent = 'Key set: [' + keys.join(', ') + ']';
+}
+
+
+// SINGLE-VALUE OPERATION HANDLERS
+
+// Reads the value input. Returns an uppercase letter if a single
+// letter was typed, an integer if a number was typed, or null with
+// an error log if neither.
 function getVal() {
   const raw = document.getElementById('val').value.trim();
   if (raw === '') { addLog('Please enter a value.', 'err'); return null; }
-  // If it's a single letter treat it as a character key, otherwise parse as integer
-  if (/^[a-zA-Z]$/.test(raw)) return raw.toUpperCase();
+  if (/^[a-zA-Z]$/.test(raw)) return raw.toUpperCase(); // single letter
   const v = parseInt(raw);
-  if (isNaN(v)) { addLog('Enter an integer or a single letter.', 'err'); return null; }
+  if (isNaN(v)) { addLog('Enter an integer or a single letter (A-Z).', 'err'); return null; }
   return v;
 }
 
 function doInsert() {
-  const v = getVal(); if (v === null) return;
+  const v = getVal();
+  if (v === null) return;
   clearHighlights();
   root = insert(root, v);
   addLog('Inserted ' + v + '  (height=' + height(root) + ', bf=' + balanceFactor(root) + ')', 'ok');
-  updateStats(); draw();
+  updateStats();
+  draw();
+  // After 1 second, fade the purple highlight back to normal green
   setTimeout(() => { clearHighlights(); draw(); }, 1000);
 }
 
+// doDelete uses the vertex reference approach:
+// it looks up the key in nodeRegistry (the key set) and passes it
+// directly to deleteByRef — no search traversal of the tree occurs.
 function doDelete() {
-  const v = getVal(); if (v === null) return;
+  const v = getVal();
+  if (v === null) return;
+  if (!nodeRegistry.has(v)) {
+    addLog('Key ' + v + ' is not in the key set.', 'err');
+    return;
+  }
   clearHighlights();
-  const path = [];
-  const found = findNode(root, v, path);
-  if (!found) { addLog('Value ' + v + ' not found.', 'err'); draw(); setTimeout(() => { clearHighlights(); draw(); }, 800); return; }
+  // Flash the node red before removing it
   highlights[v] = 'del';
   draw();
   setTimeout(() => {
     clearHighlights();
-    root = deleteNode(root, v);
-    addLog('Deleted ' + v + '  (height=' + height(root) + ')', 'ok');
-    updateStats(); draw();
+    deleteByRef(v); // passes vertex reference from registry — no search
+    draw();
   }, 600);
 }
 
 function doFind() {
-  const v = getVal(); if (v === null) return;
+  const v = getVal();
+  if (v === null) return;
   clearHighlights();
-  const path = [];
+  const path  = [];
   const found = findNode(root, v, path);
   addLog(found ? 'Found ' + v + ' in tree.' : 'Value ' + v + ' not found.', found ? 'inf' : 'err');
   draw();
   setTimeout(() => { clearHighlights(); draw(); }, 1400);
 }
 
-// ===================== Key Set Generator =====================
+function doClear() {
+  root = null;
+  nodeRegistry.clear(); // wipe the key set
+  clearHighlights();
+  addLog('Tree cleared.', 'err');
+  updateStats();
+  document.getElementById('ks-preview').textContent = '';
+  draw();
+}
+
+
+
+// KEY SET GENERATOR for random AVL tree creation
 
 // Generates an array of `size` unique random values.
-// If type is 'number', values are integers between 1–999.
-// If type is 'char', values are random uppercase letters (A–Z).
-// A Set is used to guarantee uniqueness — we keep generating until we have enough.
+// A Set tracks already-chosen values to guarantee no duplicates
+// AVL trees reject duplicates
+
+// type === 'char'   → random uppercase letters A–Z  (max 26 unique)
+// type === 'number' → random integers from 1–999    (max 999 unique)
 function generateKeySet(size, type) {
   const seen = new Set();
   const keys = [];
 
   if (type === 'char') {
-    // There are only 26 letters, so cap the size to avoid an infinite loop
-    const cap = Math.min(size, 26);
+    const cap = Math.min(size, 26); // only 26 unique letters available
     while (keys.length < cap) {
-      // Pick a random letter: charCodeAt 65 = 'A', 90 = 'Z'
+      // charCode 65='A' through 90='Z'
       const ch = String.fromCharCode(65 + Math.floor(Math.random() * 26));
-      if (!seen.has(ch)) { seen.add(ch); keys.push(ch); }
+      if (!seen.has(ch)) { 
+        seen.add(ch); 
+        keys.push(ch); 
+    }
     }
   } else {
-    // For numbers, pick from 1–999 so they fit neatly in nodes
     const cap = Math.min(size, 999);
     while (keys.length < cap) {
-      const n = Math.floor(Math.random() * 999) + 1;
-      if (!seen.has(n)) { seen.add(n); keys.push(n); }
+      const n = Math.floor(Math.random() * 999) + 1; // 1–999
+      if (!seen.has(n)) { 
+        seen.add(n); 
+        keys.push(n); 
+      }
     }
   }
+
   return keys;
 }
 
-// Compares two keys correctly regardless of whether they are numbers or strings.
-// This is needed because the AVL insert/delete/find use < and > comparisons,
-// and JS compares strings lexicographically by default which works fine for
-// single characters ('A' < 'B' is true), but we make it explicit here.
-function keyCmp(a, b) {
-  if (a < b) return -1;
-  if (a > b) return  1;
-  return 0;
-}
-
-// Animates the insertion of an entire key set one node at a time.
-// `keys` is the array of values to insert, `i` is the current index.
-// Each call inserts one key, redraws, then schedules the next call
-// via setTimeout so the browser has time to paint between insertions.
+// Inserts the key set one value at a time 
+// `i` is the index of the next key to insert.
 function animateKeySet(keys, i) {
   if (i >= keys.length) {
-    // All keys inserted — re-enable the button and log the final state
-    document.getElementById('gen-btn').disabled = false;
+    // All keys have been inserted — restore the button and show final stats
+    document.getElementById('gen-btn').disabled    = false;
     document.getElementById('gen-btn').textContent = 'Generate & Build Tree';
     addLog('Key set complete. ' + keys.length + ' nodes, height=' + height(root), 'inf');
     clearHighlights();
@@ -510,162 +716,234 @@ function animateKeySet(keys, i) {
 
   const key = keys[i];
   clearHighlights();
-  root = insert(root, key);        // insert into AVL tree and rebalance
-  addLog('Inserted ' + key + '  (' + (i+1) + '/' + keys.length + ')', 'ok');
+  root = insert(root, key); // insert this key and rebalance the tree
+  addLog('Inserted ' + key + '  (' + (i + 1) + '/' + keys.length + ')', 'ok');
   updateStats();
   draw();
 
-  // Wait 300ms then insert the next key — gives a step-by-step visual effect
+  // Schedule the next key's insertion 300ms from now
   setTimeout(() => animateKeySet(keys, i + 1), 300);
 }
 
+// Handler for the "Generate & Build Tree" button.
+// Reads the requested size and key type, wipes the current tree,
+// generates the key set, and starts the animated insertion.
 function doGenerateKeySet() {
   const sizeRaw = parseInt(document.getElementById('ks-size').value);
   const type    = document.getElementById('ks-type').value;
 
   if (isNaN(sizeRaw) || sizeRaw < 1) {
-    addLog('Enter a valid key set size (1 or more).', 'err');
+    addLog('Enter a valid key set size (minimum 1).', 'err');
     return;
   }
 
-  // Clear existing tree before building a new one
+  // Wipe existing tree and key set registry so we start fresh
   root = null;
+  nodeRegistry.clear();
   clearHighlights();
   updateStats();
 
   const keys = generateKeySet(sizeRaw, type);
 
-  // Show the generated key set in the preview area so the user can see all values
+  // Display the full generated key list below the button
   document.getElementById('ks-preview').textContent = 'Key set: [' + keys.join(', ') + ']';
   addLog('Generated key set of size ' + keys.length + ' (' + type + 's)', 'inf');
 
-  // Disable the button while animation is running to prevent duplicate triggers
-  document.getElementById('gen-btn').disabled = true;
+  // Disable the button while building to prevent double-triggers
+  document.getElementById('gen-btn').disabled    = true;
   document.getElementById('gen-btn').textContent = 'Building...';
 
-  // Start the animated insertion at index 0
+  // Start animated insertion at index 0
   animateKeySet(keys, 0);
 }
 
-function doClear() {
-  root = null;
-  clearHighlights();
-  addLog('Tree cleared.', 'err');
-  updateStats(); draw();
-}
 
-// ===================== Drawing =====================
-const NODE_R = 24;
-const V_SEP = 80;
-const H_SEP = 12;
+// DRAWING ENGINE
 
+const NODE_R = 24; // radius of each node circle in pixels
+const V_SEP  = 80; // vertical distance between tree levels
+const H_SEP  = 12; // minimum horizontal gap between sibling subtrees
+
+// Recursively computes the minimum pixel width needed for the subtree
+// rooted at n so no nodes overlap. A subtree's width is the sum of
+// its two children's widths plus a separator, with a minimum floor
+// of one node's diameter so leaf nodes still claim enough space.
 function computeSubtreeWidth(n) {
   if (!n) return 0;
-  const lw = computeSubtreeWidth(n.left);
-  const rw = computeSubtreeWidth(n.right);
+  const lw       = computeSubtreeWidth(n.left);
+  const rw       = computeSubtreeWidth(n.right);
   const children = lw + rw + (n.left && n.right ? H_SEP : 0);
   return Math.max(children, NODE_R * 2 + 4);
 }
 
+// Walks the entire tree and writes a pixel (x, y) coordinate for
+// every node into posMap, keyed by node value. cx is the horizontal
+// center assigned to this node. Left and right children are offset
+// by half the opposite subtree's width so each child sits centered
+// over its own subtree.
 function assignPositions(n, cx, cy, posMap) {
   if (!n) return;
   posMap[n.key] = { x: cx, y: cy };
+
   const lw = computeSubtreeWidth(n.left);
   const rw = computeSubtreeWidth(n.right);
-  const halfSpan = (lw + rw + (n.left && n.right ? H_SEP : 0)) / 2;
-  if (n.left)  assignPositions(n.left,  cx - (rw / 2 + (n.right ? H_SEP / 2 : 0) + lw / 2),  cy + V_SEP, posMap);
-  if (n.right) assignPositions(n.right, cx + (lw / 2 + (n.left  ? H_SEP / 2 : 0) + rw / 2),  cy + V_SEP, posMap);
+
+  if (n.left)
+    assignPositions(n.left,  cx - (rw / 2 + (n.right ? H_SEP / 2 : 0) + lw / 2), cy + V_SEP, posMap);
+  if (n.right)
+    assignPositions(n.right, cx + (lw / 2 + (n.left  ? H_SEP / 2 : 0) + rw / 2), cy + V_SEP, posMap);
 }
 
+// Returns fill / stroke / text colors for a node based on its state.
 function getNodeColor(key) {
   const h = highlights[key];
-  if (h === 'new')   return { fill: '#2d2660', stroke: '#7F77DD', text: '#AFA9EC' };
-  if (h === 'found') return { fill: '#0d2e4a', stroke: '#378ADD', text: '#85B7EB' };
-  if (h === 'del')   return { fill: '#3b1a10', stroke: '#D85A30', text: '#F0997B' };
-  return { fill: '#0a2a20', stroke: '#1D9E75', text: '#5DCAA5' };
+  if (h === 'new')   return { fill: '#2d2660', stroke: '#7F77DD', text: '#AFA9EC' }; // purple = newly inserted
+  if (h === 'found') return { fill: '#0d2e4a', stroke: '#378ADD', text: '#85B7EB' }; // blue   = found by search
+  if (h === 'del')   return { fill: '#3b1a10', stroke: '#D85A30', text: '#F0997B' }; // red    = about to be deleted
+  return               { fill: '#0a2a20', stroke: '#1D9E75', text: '#5DCAA5' };      // green  = normal
 }
 
+// Draws all edges (lines from parent to children) by recursing through
+// the tree. Edges are drawn before nodes so the node circles render on
+// top and cover the endpoints of the lines cleanly.
 function drawEdges(n, posMap, ctx) {
   if (!n) return;
   const p = posMap[n.key];
+
   if (n.left) {
     const c = posMap[n.left.key];
     ctx.beginPath();
-    ctx.moveTo(p.x, p.y + NODE_R);
-    ctx.lineTo(c.x, c.y - NODE_R);
+    ctx.moveTo(p.x, p.y + NODE_R); // start at the bottom edge of parent
+    ctx.lineTo(c.x, c.y - NODE_R); // end at the top edge of child
     ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth   = 1.5;
     ctx.stroke();
     drawEdges(n.left, posMap, ctx);
   }
+
   if (n.right) {
     const c = posMap[n.right.key];
     ctx.beginPath();
     ctx.moveTo(p.x, p.y + NODE_R);
     ctx.lineTo(c.x, c.y - NODE_R);
     ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth   = 1.5;
     ctx.stroke();
     drawEdges(n.right, posMap, ctx);
   }
 }
 
+// Draws each node as a glowing circle labeled with its key and balance
+// factor. Recurses through the whole tree.
 function drawNodes(n, posMap, ctx) {
   if (!n) return;
   const { x, y } = posMap[n.key];
   const c = getNodeColor(n.key);
-  // glow
+
+  // Soft radial glow behind the circle (purely cosmetic)
   const grd = ctx.createRadialGradient(x, y, 0, x, y, NODE_R + 6);
   grd.addColorStop(0, c.stroke + '44');
   grd.addColorStop(1, 'transparent');
   ctx.beginPath(); ctx.arc(x, y, NODE_R + 6, 0, Math.PI * 2);
-  ctx.fillStyle = grd; ctx.fill();
-  // circle
+  ctx.fillStyle = grd;
+  ctx.fill();
+
+  // Main filled circle
   ctx.beginPath(); ctx.arc(x, y, NODE_R, 0, Math.PI * 2);
-  ctx.fillStyle = c.fill; ctx.fill();
-  ctx.strokeStyle = c.stroke; ctx.lineWidth = 1.5; ctx.stroke();
-  // key label
-  ctx.fillStyle = c.text;
-  ctx.font = 'bold 13px "Courier New", monospace';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle   = c.fill;
+  ctx.strokeStyle = c.stroke;
+  ctx.lineWidth   = 1.5;
+  ctx.fill();
+  ctx.stroke();
+
+  // Key value label centered inside the circle
+  ctx.fillStyle    = c.text;
+  ctx.font         = 'bold 13px "Courier New", monospace';
+  ctx.textAlign    = 'center';
+  ctx.textBaseline = 'middle';
   ctx.fillText(n.key, x, y);
-  // bf label below
+
+  // Balance factor displayed below the node.
+  // Should always be -1, 0, or 1 in a valid AVL tree.
+  // Turns red if somehow outside that range (useful for debugging).
   const bf = balanceFactor(n);
   ctx.fillStyle = Math.abs(bf) > 1 ? '#D85A30' : 'rgba(255,255,255,0.35)';
-  ctx.font = '10px "Courier New", monospace';
+  ctx.font      = '10px "Courier New", monospace';
   ctx.fillText('bf:' + bf, x, y + NODE_R + 12);
-  drawNodes(n.left, posMap, ctx);
+
+  drawNodes(n.left,  posMap, ctx);
   drawNodes(n.right, posMap, ctx);
 }
 
+// Main render function. Sizes the canvas to fit the current tree,
+// then draws edges first (so they appear behind nodes).
 function draw() {
   const empty = document.getElementById('emptyState');
-  const cv = document.getElementById('cv');
+  const cv    = document.getElementById('cv');
+
   if (!root) {
     empty.style.display = 'flex';
-    cv.style.display = 'none';
+    cv.style.display    = 'none';
     return;
   }
+
   empty.style.display = 'none';
-  cv.style.display = 'block';
-  const totalW = computeSubtreeWidth(root) + 120;
-  const totalH = height(root) * V_SEP + NODE_R * 2 + 60;
-  cv.width = Math.max(totalW, 600);
-  cv.height = Math.max(totalH, 200);
+  cv.style.display    = 'block';
+
+  // Resize canvas to fit the tree exactly — prevents clipping on large trees
+  cv.width  = Math.max(computeSubtreeWidth(root) + 120, 600);
+  cv.height = Math.max(height(root) * V_SEP + NODE_R * 2 + 60, 200);
+
   const ctx = cv.getContext('2d');
   ctx.clearRect(0, 0, cv.width, cv.height);
+
+  // Compute pixel coordinates for every node, rooted at canvas center
   const posMap = {};
   assignPositions(root, cv.width / 2, NODE_R + 30, posMap);
-  drawEdges(root, posMap, ctx);
-  drawNodes(root, posMap, ctx);
+
+  drawEdges(root, posMap, ctx); // lines behind
+  drawNodes(root, posMap, ctx); // circles + labels in front
 }
 
-// Keyboard shortcut
+// INIT
+
+// Allow pressing Enter in the value field to trigger insert
 document.getElementById('val').addEventListener('keydown', e => {
   if (e.key === 'Enter') doInsert();
 });
 
-// Init
+// Canvas click: clicking directly on a node selects it for deletion
+// by vertex reference. 
+document.getElementById('cv').addEventListener('click', function(e) {
+  if (!root) return;
+  const rect = this.getBoundingClientRect();
+  const mx   = e.clientX - rect.left;
+  const my   = e.clientY - rect.top;
+  // Rebuild posMap so we know where each node is on screen
+  const posMap = {};
+  assignPositions(root, this.width / 2, NODE_R + 30, posMap);
+  // Check if the click landed inside any node circle
+  for (const [key, pos] of Object.entries(posMap)) {
+    const dx = mx - pos.x;
+    const dy = my - pos.y;
+    if (Math.sqrt(dx*dx + dy*dy) <= NODE_R) {
+      // Clicked node found — populate the input and flash red
+      document.getElementById('val').value = key;
+      clearHighlights();
+      highlights[key] = 'del';
+      draw();
+      setTimeout(() => {
+        clearHighlights();
+        // Convert key back to original type (number or letter)
+        const k = isNaN(key) ? key : Number(key);
+        deleteByRef(k); // vertex reference delete — no search
+        draw();
+      }, 500);
+      return;
+    }
+  }
+});
+
 updateStats();
 draw();
 </script>
