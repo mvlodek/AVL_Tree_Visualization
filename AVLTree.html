@@ -233,7 +233,7 @@
     <div>
       <div class="panel-title">Operations</div>
       <div class="input-group" style="margin-bottom:8px">
-        <input type="number" id="val" placeholder="Value" min="-9999" max="9999" />
+        <input type="text" id="val" placeholder="Value or letter" style="width:100%" />
       </div>
       <div style="display:flex;gap:6px">
         <button class="btn btn-insert" onclick="doInsert()" style="flex:1">Insert</button>
@@ -242,9 +242,21 @@
       </div>
     </div>
 
+    <div>
+      <div class="panel-title">Key Set Generator</div>
+      <div style="display:flex;gap:6px;margin-bottom:6px">
+        <input type="number" id="ks-size" placeholder="Size (e.g. 10)" min="1" max="50" style="flex:1" />
+        <select id="ks-type" style="height:38px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'Courier New',monospace;font-size:13px;padding:0 8px;outline:none;cursor:pointer">
+          <option value="number">Numbers</option>
+          <option value="char">Characters</option>
+        </select>
+      </div>
+      <button class="btn btn-full btn-random" onclick="doGenerateKeySet()" id="gen-btn">Generate &amp; Build Tree</button>
+      <div id="ks-preview" style="margin-top:8px;font-size:11px;color:var(--muted);line-height:1.6;min-height:16px;word-break:break-all"></div>
+    </div>
+
     <div class="action-row">
-      <button class="btn btn-full btn-random" onclick="doRandom()">Random Insert</button>
-      <button class="btn btn-full btn-clear"  onclick="doClear()">Clear Tree</button>
+      <button class="btn btn-full btn-clear" onclick="doClear()">Clear Tree</button>
     </div>
 
     <div>
@@ -293,7 +305,6 @@
 <script>
 // ===================== AVL Tree Implementation =====================
 
-// AVL Tree Node stores a key, pointers to left and right children, and the height of the subtree rooted at this node.
 class AVLNode {
   constructor(key) {
     this.key = key;
@@ -302,46 +313,37 @@ class AVLNode {
   }
 }
 
-// Returns height of node or 0 if null
 function height(n) { return n ? n.height : 0; }
-// Recalculates height as 1 + the taller of the two subtrees
 function updateHeight(n) { if (n) n.height = 1 + Math.max(height(n.left), height(n.right)); }
-// Balances factor is left subtree height minus right subtree height
-// A node is balanced if its balance factor is -1, 0, or 1. If it's outside this range, we need rotations.
 function balanceFactor(n) { return n ? height(n.left) - height(n.right) : 0; }
 
-// Right rotation around y: y becomes right child of its left child x
 function rotateRight(y) {
-  let x = y.left, T2 = x.right; 
+  let x = y.left, T2 = x.right;
   x.right = y; y.left = T2;
   updateHeight(y); updateHeight(x);
   addLog('Rotation: right rotation on ' + y.key, 'rot');
-  return x; // new root after rotation
+  return x;
 }
 
-// Left rotation around x: x becomes left child of its right child y
 function rotateLeft(x) {
   let y = x.right, T2 = y.left;
   y.left = x; x.right = T2;
   updateHeight(x); updateHeight(y);
   addLog('Rotation: left rotation on ' + x.key, 'rot');
-  return y; // new root after rotation
+  return y;
 }
-
 
 function balance(n) {
   updateHeight(n);
   let bf = balanceFactor(n);
-  if (bf > 1 && balanceFactor(n.left) >= 0)  return rotateRight(n); // Left-Left case
-  if (bf > 1 && balanceFactor(n.left) < 0)   { n.left = rotateLeft(n.left); return rotateRight(n); } // Left-Right case
-  if (bf < -1 && balanceFactor(n.right) <= 0) return rotateLeft(n); // Right-Right case
-  if (bf < -1 && balanceFactor(n.right) > 0)  { n.right = rotateRight(n.right); return rotateLeft(n); } // Right-Left case
-  return n; // return balanced node (no rotation needed)
+  if (bf > 1 && balanceFactor(n.left) >= 0)  return rotateRight(n);
+  if (bf > 1 && balanceFactor(n.left) < 0)   { n.left = rotateLeft(n.left); return rotateRight(n); }
+  if (bf < -1 && balanceFactor(n.right) <= 0) return rotateLeft(n);
+  if (bf < -1 && balanceFactor(n.right) > 0)  { n.right = rotateRight(n.right); return rotateLeft(n); }
+  return n;
 }
 
-// Inserts a key into the AVL tree rooted at n
 function insert(n, key) {
-    // 
   if (!n) { let nd = new AVLNode(key); highlight(key, 'new'); return nd; }
   if (key < n.key)       n.left  = insert(n.left, key);
   else if (key > n.key)  n.right = insert(n.right, key);
@@ -407,8 +409,12 @@ function updateStats() {
 
 // ===================== Operations =====================
 function getVal() {
-  const v = parseInt(document.getElementById('val').value);
-  if (isNaN(v)) { addLog('Please enter a valid integer.', 'err'); return null; }
+  const raw = document.getElementById('val').value.trim();
+  if (raw === '') { addLog('Please enter a value.', 'err'); return null; }
+  // If it's a single letter treat it as a character key, otherwise parse as integer
+  if (/^[a-zA-Z]$/.test(raw)) return raw.toUpperCase();
+  const v = parseInt(raw);
+  if (isNaN(v)) { addLog('Enter an integer or a single letter.', 'err'); return null; }
   return v;
 }
 
@@ -447,10 +453,98 @@ function doFind() {
   setTimeout(() => { clearHighlights(); draw(); }, 1400);
 }
 
-function doRandom() {
-  const v = Math.floor(Math.random() * 99) + 1;
-  document.getElementById('val').value = v;
-  doInsert();
+// ===================== Key Set Generator =====================
+
+// Generates an array of `size` unique random values.
+// If type is 'number', values are integers between 1–999.
+// If type is 'char', values are random uppercase letters (A–Z).
+// A Set is used to guarantee uniqueness — we keep generating until we have enough.
+function generateKeySet(size, type) {
+  const seen = new Set();
+  const keys = [];
+
+  if (type === 'char') {
+    // There are only 26 letters, so cap the size to avoid an infinite loop
+    const cap = Math.min(size, 26);
+    while (keys.length < cap) {
+      // Pick a random letter: charCodeAt 65 = 'A', 90 = 'Z'
+      const ch = String.fromCharCode(65 + Math.floor(Math.random() * 26));
+      if (!seen.has(ch)) { seen.add(ch); keys.push(ch); }
+    }
+  } else {
+    // For numbers, pick from 1–999 so they fit neatly in nodes
+    const cap = Math.min(size, 999);
+    while (keys.length < cap) {
+      const n = Math.floor(Math.random() * 999) + 1;
+      if (!seen.has(n)) { seen.add(n); keys.push(n); }
+    }
+  }
+  return keys;
+}
+
+// Compares two keys correctly regardless of whether they are numbers or strings.
+// This is needed because the AVL insert/delete/find use < and > comparisons,
+// and JS compares strings lexicographically by default which works fine for
+// single characters ('A' < 'B' is true), but we make it explicit here.
+function keyCmp(a, b) {
+  if (a < b) return -1;
+  if (a > b) return  1;
+  return 0;
+}
+
+// Animates the insertion of an entire key set one node at a time.
+// `keys` is the array of values to insert, `i` is the current index.
+// Each call inserts one key, redraws, then schedules the next call
+// via setTimeout so the browser has time to paint between insertions.
+function animateKeySet(keys, i) {
+  if (i >= keys.length) {
+    // All keys inserted — re-enable the button and log the final state
+    document.getElementById('gen-btn').disabled = false;
+    document.getElementById('gen-btn').textContent = 'Generate & Build Tree';
+    addLog('Key set complete. ' + keys.length + ' nodes, height=' + height(root), 'inf');
+    clearHighlights();
+    updateStats();
+    draw();
+    return;
+  }
+
+  const key = keys[i];
+  clearHighlights();
+  root = insert(root, key);        // insert into AVL tree and rebalance
+  addLog('Inserted ' + key + '  (' + (i+1) + '/' + keys.length + ')', 'ok');
+  updateStats();
+  draw();
+
+  // Wait 300ms then insert the next key — gives a step-by-step visual effect
+  setTimeout(() => animateKeySet(keys, i + 1), 300);
+}
+
+function doGenerateKeySet() {
+  const sizeRaw = parseInt(document.getElementById('ks-size').value);
+  const type    = document.getElementById('ks-type').value;
+
+  if (isNaN(sizeRaw) || sizeRaw < 1) {
+    addLog('Enter a valid key set size (1 or more).', 'err');
+    return;
+  }
+
+  // Clear existing tree before building a new one
+  root = null;
+  clearHighlights();
+  updateStats();
+
+  const keys = generateKeySet(sizeRaw, type);
+
+  // Show the generated key set in the preview area so the user can see all values
+  document.getElementById('ks-preview').textContent = 'Key set: [' + keys.join(', ') + ']';
+  addLog('Generated key set of size ' + keys.length + ' (' + type + 's)', 'inf');
+
+  // Disable the button while animation is running to prevent duplicate triggers
+  document.getElementById('gen-btn').disabled = true;
+  document.getElementById('gen-btn').textContent = 'Building...';
+
+  // Start the animated insertion at index 0
+  animateKeySet(keys, 0);
 }
 
 function doClear() {
